@@ -2,9 +2,8 @@ import time
 import logging
 import base64
 import os
+import requests
 from pathlib import Path
-from sarvamai import SarvamAI
-from sarvamai.core.api_error import ApiError
 
 logger = logging.getLogger("TTS_Engine")
 
@@ -35,19 +34,33 @@ def generate_audio(narration_text: str, output_path: Path, language_code: str = 
 
     CURRENT_ACTIVE_JOBS += 1
     try:
-        logger.info(f"Generating audio for {len(narration_text)} chars of text via Sarvam API...")
-        client = SarvamAI(api_subscription_key=api_key)
+        logger.info(f"Generating audio for {len(narration_text)} chars of text via Sarvam API REST Protocol...")
+        url = "https://api.sarvam.ai/text-to-speech"
+        headers = {
+            "api-subscription-key": api_key,
+            "Content-Type": "application/json"
+        }
         
-        response = client.text_to_speech.convert(
-            text=narration_text,
-            target_language_code=language_code,
-            model="bulbul:v3",
-            speaker=speaker,
-            speech_sample_rate=24000
-        )
+        payload = {
+            "inputs": [narration_text],
+            "target_language_code": language_code,
+            "speaker": speaker,
+            "pitch": 0,
+            "pace": 1.0,
+            "loudness": 1.5,
+            "speech_sample_rate": 24000,
+            "enable_preprocessing": True,
+            "model": "bulbul:v3"
+        }
         
-        combined_audio = "".join(response.audios)
-        audio_bytes = base64.b64decode(combined_audio)
+        response = requests.post(url, json=payload, headers=headers)
+        
+        if response.status_code != 200:
+            logger.error(f"Sarvam API Error {response.status_code}: {response.text}")
+            return False
+            
+        response_data = response.json()
+        audio_bytes = base64.b64decode(response_data["audios"][0])
         
         output_path.parent.mkdir(parents=True, exist_ok=True)
         with open(output_path, "wb") as f:
@@ -55,11 +68,8 @@ def generate_audio(narration_text: str, output_path: Path, language_code: str = 
             
         logger.info(f"WAV saved successfully to {output_path}")
         return True
-    except ApiError as e:
-        logger.error(f"Sarvam API Error {e.status_code}: {e.body}")
-        return False
     except Exception as e:
-        logger.error(f"Unexpected Sarvam TTS execution error: {e}")
+        logger.error(f"Unexpected Sarvam REST TTS execution error: {e}")
         return False
     finally:
         CURRENT_ACTIVE_JOBS -= 1
