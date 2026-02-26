@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.env
+data/output/
+node_modules/
+tests/
+.vscode/
+.gemini/
+.idea/
+*.wav
+*.mp3
+*.log

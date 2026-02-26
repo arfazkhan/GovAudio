@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Style B Preview</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #fdfbf7;
+            /* Warm off-white */
+            --text-primary: #1a1a1a;
+            --text-secondary: #5c5c5c;
+            --accent: #8b0000;
+            /* Deep red/maroon */
+            --font-display: 'Cormorant Garamond', serif;
+            --font-body: 'DM Sans', sans-serif;
+            --duration-normal: 1.2s;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .slide {
+            text-align: center;
+            max-width: 800px;
+            padding: 3rem;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            background: white;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        h1 {
+            font-family: var(--font-display);
+            font-size: 3.8rem;
+            margin-bottom: 1rem;
+            color: var(--accent);
+        }
+
+        p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            filter: blur(4px);
+            animation: editorialIn var(--duration-normal) forwards ease-out;
+        }
+
+        .reveal:nth-child(2) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes editorialIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+                filter: blur(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <section class="slide">
+        <h1 class="reveal">Digitization Initiative</h1>
+        <p class="reveal">Publications Division Pilot Proposal</p>
+    </section>
+</body>
+
+</html>

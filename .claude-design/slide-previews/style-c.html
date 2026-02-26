@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Style C Preview</title>
+    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@600,700&display=swap">
+    <style>
+        :root {
+            --bg-primary: #000000;
+            --text-primary: #ffffff;
+            --accent: #ff3366;
+            --font-display: 'General Sans', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-display);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .slide {
+            text-align: left;
+            width: 100%;
+            max-width: 1000px;
+            padding: 2rem;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 5rem;
+            margin: 0;
+            line-height: 1;
+            position: relative;
+            z-index: 2;
+        }
+
+        p {
+            font-size: 1.5rem;
+            color: #a1a1aa;
+            margin-top: 1rem;
+        }
+
+        .accent-block {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: var(--accent);
+            z-index: 1;
+            top: -50px;
+            left: -50px;
+            mix-blend-mode: exclusion;
+            border-radius: 50%;
+            opacity: 0;
+            animation: scaleIn 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards 0.5s;
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateX(-50px);
+            animation: slideRight 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+        }
+
+        .reveal:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        @keyframes slideRight {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes scaleIn {
+            to {
+                opacity: 0.8;
+                transform: scale(3);
+            }
+        }
+
+        .highlight {
+            color: var(--accent);
+        }
+    </style>
+</head>
+
+<body>
+    <section class="slide">
+        <div class="accent-block"></div>
+        <h1 class="reveal">Govt.<br><span class="highlight">Digitization</span></h1>
+        <p class="reveal">Securing Heritage Through Autonomous AI.</p>
+    </section>
+</body>
+
+</html>

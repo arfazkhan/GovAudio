@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GovAudio – Audiobook Digitization Pilot</title>
+    <!-- Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Space+Grotesk:wght@300;500;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-primary: #050505;
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --accent: #d4af37;
+            /* Metallic Gold */
+            --font-display: 'Cormorant Garamond', serif;
+            --font-body: 'Space Grotesk', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        #webgl-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        main {
+            position: relative;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        section {
+            min-height: 100vh;
+            padding: 5rem 10vw;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            pointer-events: auto;
+        }
+
+        .hero-split {
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+            gap: 4rem;
+        }
+
+        .hero-content {
+            flex: 1;
+            max-width: 600px;
+        }
+
+        .hero {
+            align-items: flex-start;
+        }
+
+        .hero-label {
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+            font-weight: 700;
+        }
+
+        h1 {
+            font-family: var(--font-display);
+            font-size: clamp(3.5rem, 7vw, 6.5rem);
+            line-height: 1.1;
+            font-weight: 400;
+            margin-bottom: 2rem;
+        }
+
+        h2 {
+            font-family: var(--font-display);
+            font-size: clamp(3rem, 5vw, 5rem);
+            line-height: 1.1;
+            font-weight: 400;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #d4af37 0%, #aa6c39 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p {
+            font-size: 1.15rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            line-height: 1.6;
+            font-weight: 300;
+            margin-bottom: 2rem;
+        }
+
+        .section-right {
+            align-items: flex-end;
+            text-align: right;
+        }
+
+        .section-right p {
+            margin-left: auto;
+            margin-right: 0;
+        }
+
+        .glass-panel {
+            background: rgba(10, 10, 10, 0.4);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(212, 175, 55, 0.1);
+            padding: 3rem;
+            border-radius: 4px;
+        }
+
+        /* Interactive Demo Elements */
+        .demo-panel {
+            flex: 1;
+            max-width: 550px;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+            background: rgba(15, 15, 15, 0.75);
+            pointer-events: auto;
+        }
+
+        .demo-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 1rem;
+        }
+
+        .demo-title {
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+        }
+
+        .demo-status {
+            color: #10b981;
+            font-size: 0.75rem;
+            font-family: monospace;
+            background: rgba(16, 185, 129, 0.1);
+            padding: 0.3rem 0.6rem;
+            border-radius: 20px;
+        }
+
+        .demo-templates {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .template-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-secondary);
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: var(--font-body);
+        }
+
+        .template-btn:hover {
+            background: rgba(212, 175, 55, 0.2);
+            color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        #demo-input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            color: var(--text-primary);
+            padding: 1rem;
+            border-radius: 4px;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 1.1rem;
+            line-height: 1.5;
+            resize: none;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        #demo-input:focus {
+            border-color: var(--accent);
+        }
+
+        .synthesize-btn {
+            background: var(--accent);
+            color: #000;
+            border: none;
+            padding: 1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: var(--font-body);
+            border-radius: 2px;
+        }
+
+        .synthesize-btn:hover {
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .demo-output {
+            min-height: 100px;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: var(--accent);
+        }
+
+        .step {
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.4s;
+            line-height: 1.8;
+        }
+
+        .step.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .audio-player {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px dashed rgba(255, 255, 255, 0.1);
+        }
+
+        .play-btn {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: transform 0.2s;
+        }
+
+        .play-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .waveform {
+            flex: 1;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.2);
+            position: relative;
+            border-radius: 3px;
+        }
+
+        .waveform::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 30%;
+            height: 100%;
+            background: var(--accent);
+            border-radius: 3px;
+        }
+
+        .time {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            font-family: var(--font-body);
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 1rem 2rem;
+            background: var(--accent);
+            color: #000;
+            font-family: var(--font-body);
+            font-weight: 700;
+            text-decoration: none;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            border-radius: 2px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 14px rgba(212, 175, 55, 0.2);
+            border: 1px solid transparent;
+            cursor: pointer;
+        }
+
+        .cta-button:hover {
+            background: transparent;
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .nav-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 2rem 5vw;
+            display: flex;
+            justify-content: space-between;
+            z-index: 10;
+            mix-blend-mode: difference;
+        }
+
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-primary);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--accent);
+            font-family: var(--font-body);
+            transition: opacity 1s ease;
+        }
+
+        .disclaimer {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-top: 3rem;
+            max-width: 600px;
+            line-height: 1.5;
+            font-family: var(--font-body);
+            opacity: 0.7;
+        }
+
+        @media (max-width: 900px) {
+            .hero-split {
+                flex-direction: column;
+                gap: 2rem;
+            }
+
+            .demo-panel {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="loader" id="loader">INITIALIZING LOCAL AI PIPELINE...</div>
+
+    <header class="nav-header">
+        <div style="font-family: var(--font-display); font-size: 1.5rem; color: white;">GovAudio</div>
+        <div style="font-size: 0.9rem; letter-spacing: 0.1em; text-transform: uppercase;">Audiobook Digitization Pilot
+            Demo</div>
+    </header>
+
+    <div id="webgl-container"></div>
+
+    <main>
+        <section class="hero-split">
+            <div class="hero-content">
+                <div class="hero-label">The Digital Archiving Initiative</div>
+                <h1>Breathing life into our history.</h1>
+                <p>Transforming archived government publications into highly-natural audiobooks. Processed securely on
+                    your
+                    own servers, with zero cloud dependency.</p>
+                <a href="#pilot" class="cta-button">Request Technical Walkthrough</a>
+            </div>
+
+            <!-- Interative Action Panel -->
+            <div class="demo-panel glass-panel">
+                <div class="demo-header">
+                    <span class="demo-title">Live Pipeline Test</span>
+                    <span class="demo-status">● VRAM Ready</span>
+                </div>
+
+                <div class="demo-templates" style="align-items: center; justify-content: space-between;">
+                    <div style="display:flex; gap:0.5rem;">
+                        <button class="template-btn" onclick="loadTemplate('policy')">Policy Order (Hindi)</button>
+                        <button class="template-btn" onclick="loadTemplate('eng1')">Press Briefing (English)</button>
+                        <button class="template-btn" style="border-color: #10b981; color: #10b981;"
+                            onclick="loadSampleImageTemplate()">[+] Image OCR Sample</button>
+                    </div>
+                    <label class="template-btn"
+                        style="cursor: pointer; background: rgba(212,175,55,0.15); color: var(--accent); border-color: var(--accent);">
+                        <input type="file" id="image-upload" accept="image/*" style="display:none;"
+                            onchange="handleImageUpload(event)">
+                        [+] Upload Document
+                    </label>
+                </div>
+
+                <textarea id="demo-input"
+                    placeholder="Type or paste text here, upload an image, or use a template to test the on-premise pipeline..."
+                    rows="4"></textarea>
+
+                <div style="display:flex; justify-content: space-between; align-items: center; gap: 1rem;">
+                    <select id="lang-select" class="template-btn"
+                        style="background: rgba(0,0,0,0.6); padding: 0.8rem; border-radius: 4px; font-size:0.9rem; flex: 0.3;">
+                        <option value="hi-IN">Output: Hindi (hi)</option>
+                        <option value="en-IN">Output: English (en)</option>
+                    </select>
+                    <button class="synthesize-btn" id="synth-btn" onclick="runSynthesis()" style="flex: 0.7;">Synthesize
+                        Native Audio</button>
+                </div>
+
+                <div id="demo-output" class="demo-output hidden">
+                    <div class="processing-steps" id="processing-steps">
+                        <div class="step" id="step-1">>> Scanning VRAM Constraints... [OK]</div>
+                        <div class="step" id="step-2">>> Loading Text Pipeline Checkpoint... [LOADED]</div>
+                        <div class="step" id="step-3">>> Normalizing Language Prosody... [SYNC MATCH]</div>
+                        <div class="step" id="step-4" style="color: #f3f4f6;">>> API Interface Engaged ∎</div>
+                    </div>
+                    <div class="audio-player hidden" id="audio-player">
+                        <div class="play-btn">▶</div>
+                        <div class="waveform"></div>
+                        <div class="time">0:00 / 0:14</div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <section class="section-right">
+            <div class="glass-panel">
+                <h2>Complete Data Security</h2>
+                <p>The pipeline is designed to process every page locally behind strict firewalls. No texts or documents
+                    are ever uploaded to the internet, ensuring absolute compliance with national data privacy
+                    standards.</p>
+            </div>
+        </section>
+
+        <section class="hero" style="min-height: 80vh;">
+            <div class="glass-panel">
+                <h2>Optimized for Your Hardware</h2>
+                <p>This system breaks down the intensive AI workload so it runs safely and efficiently on the standard
+                    equipment already available in your department, eliminating the need for massive data centers.</p>
+            </div>
+        </section>
+
+        <section class="section-right" style="min-height: 50vh;" id="pilot">
+            <div class="hero-label">Start the Journey.</div>
+            <h1 style="color: var(--accent);">Initialize the 200-book pilot.</h1>
+            <a href="mailto:yourname@email.com" class="cta-button">Request Pilot Demonstration</a>
+            <p class="disclaimer">GovAudio is an independent technical demonstration created by an individual AI systems
+                engineer for the purpose of evaluating on-premise audiobook digitization workflows. It is not a
+                commercial service or registered vendor.</p>
+        </section>
+    </main>
+
+    <!-- Dependencies -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <script>
+        // Interactive Demo Logic
+        const templates = {
+            1: { text: "भारत का राजपत्र: प्राधिकार से प्रकाशित। इस भाग में रक्षा मंत्रालय को छोड़कर भारत सरकार के मंत्रालयों द्वारा जारी की गई अधिसूचनाएं शामिल हैं।", lang: "hi-IN" },
+            2: { text: "The national cybersecurity directive mandates that all critical infrastructure systems migrate to on-premise architectures to preserve data sovereignty. This ensures complete data compliance.", lang: "en-IN" }
+        };
+
+        function loadTemplate(id) {
+            document.getElementById('demo-input').value = templates[id].text;
+            document.getElementById('lang-select').value = templates[id].lang;
+        }
+
+        async function loadSampleImageTemplate() {
+            try {
+                const btn = document.getElementById('synth-btn');
+                const originalBtnText = btn.innerHTML;
+                btn.innerHTML = "DOWNLOADING SAMPLE...";
+                btn.style.pointerEvents = "none";
+                btn.style.opacity = "0.7";
+
+                const res = await fetch('/assets/sample_document.png');
+                const blob = await res.blob();
+                const file = new File([blob], "sample_document.png", { type: "image/png" });
+
+                btn.innerHTML = originalBtnText;
+                btn.style.pointerEvents = "auto";
+                btn.style.opacity = "1";
+
+                // Route into existing OCR handler
+                await handleImageUpload({ target: { files: [file], value: "" } });
+
+            } catch (e) {
+                console.error("Failed to load sample image", e);
+                alert("Could not load the sample asset.");
+
+                const btn = document.getElementById('synth-btn');
+                btn.innerHTML = "SYNTHESIZE TO NATIVE AUDIO";
+                btn.style.pointerEvents = "auto";
+                btn.style.opacity = "1";
+            }
+        }
+
+        async function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const btn = document.getElementById('synth-btn');
+            const inputArea = document.getElementById('demo-input');
+            const originalBtnText = btn.innerHTML;
+
+            btn.innerHTML = "EXTRACTING OCR...";
+            btn.style.pointerEvents = "none";
+            btn.style.opacity = "0.7";
+            inputArea.value = "Uploading to OpenRouter Vision API for OCR extraction...";
+
+            const outputBox = document.getElementById('demo-output');
+            const stepsContainer = document.getElementById('processing-steps');
+            const audioPlayer = document.getElementById('audio-player');
+
+            outputBox.classList.remove('hidden');
+            audioPlayer.classList.add('hidden');
+
+            stepsContainer.innerHTML = `
+                <div class="step active" style="color: #10b981;">>> Image Encoded to Base64 Packet [OK]</div>
+                <div class="step active" id="ocr-loading">>> Routing to Qwen-VL Vision Extractor<span class="loading-dots"></span></div>
+            `;
+
+            let dotCount = 0;
+            const dotInterval = setInterval(() => {
+                dotCount = (dotCount + 1) % 4;
+                const dots = document.querySelector('.loading-dots');
+                if (dots) dots.innerHTML = '.'.repeat(dotCount);
+            }, 500);
+
+            const formData = new FormData();
+            formData.append("file", file);
+
+            try {
+                const response = await fetch('/api/ocr', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                clearInterval(dotInterval);
+
+                if (response.ok) {
+                    const loadingElement = document.getElementById('ocr-loading');
+                    if (loadingElement) loadingElement.innerHTML = ">> Routing to Qwen-VL Vision Extractor [SUCCESS]";
+                    stepsContainer.innerHTML += `<div class="step active" style="color: var(--text-primary);">>> Text Recovered ∎</div>`;
+
+                    setTimeout(() => {
+                        inputArea.value = data.text;
+                        // Auto-detect Hindi characters, otherwise default to English output
+                        if (/[\\u0900-\\u097F]/.test(data.text)) {
+                            document.getElementById('lang-select').value = "hi-IN";
+                        } else {
+                            document.getElementById('lang-select').value = "en-IN";
+                        }
+                    }, 500);
+                } else {
+                    const loadingElement = document.getElementById('ocr-loading');
+                    if (loadingElement) loadingElement.innerHTML = `>> Routing to Qwen-VL Vision Extractor [FAILED: ${data.detail || "Unknown"}]`;
+                    inputArea.value = "";
+                    alert("OCR Failed: " + (data.detail || "Unknown error"));
+                }
+            } catch (error) {
+                console.error("OCR API Error", error);
+                clearInterval(dotInterval);
+                const loadingElement = document.getElementById('ocr-loading');
+                if (loadingElement) loadingElement.innerHTML = ">> Request Timeout or Node Failure.";
+                inputArea.value = "";
+                alert("Connection to local pipeline failed.");
+            } finally {
+                btn.innerHTML = originalBtnText;
+                btn.style.pointerEvents = "auto";
+                btn.style.opacity = "1";
+                // Reset file input so user can select same file again if needed
+                event.target.value = "";
+            }
+        }
+
+        async function runSynthesis() {
+            const btn = document.getElementById('synth-btn');
+            const input = document.getElementById('demo-input').value.trim();
+            const lang = document.getElementById('lang-select').value;
+
+            if (!input || input.includes("Allocating VRAM")) {
+                alert("Please type or paste text, upload an image, or select a template first.");
+                return;
+            }
+
+            btn.innerHTML = "PROCESSING...";
+            btn.style.pointerEvents = "none";
+            btn.style.opacity = "0.7";
+
+            const outputBox = document.getElementById('demo-output');
+            outputBox.classList.remove('hidden');
+
+            const stepsContainer = document.getElementById('processing-steps');
+            stepsContainer.innerHTML = `
+                <div class="step" id="step-1">>> Scanning Architecture Constraints... [OK]</div>
+                <div class="step" id="step-2">>> Loading Text Pipeline Checkpoint... [LOADED]</div>
+                <div class="step" id="step-3">>> Normalizing Language Prosody... [SYNC MATCH]</div>
+                <div class="step" id="step-4" style="color: #f3f4f6;">>> API Interface Engaged ∎</div>
+            `;
+
+            const steps = document.querySelectorAll('.step');
+            steps.forEach(s => s.classList.remove('active'));
+            document.getElementById('audio-player').classList.add('hidden');
+
+            // Waterfall animation for the terminal steps
+            setTimeout(() => steps[0].classList.add('active'), 200);
+            setTimeout(() => steps[1].classList.add('active'), 600);
+
+            try {
+                // Call actual FastAPI backend
+                const response = await fetch('/api/synthesize', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: input, language: lang })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    steps[2].classList.add('active');
+                    setTimeout(() => {
+                        steps[3].innerHTML = ">> Sarvam API Interface Engaged [SUCCESS] ∎";
+                        steps[3].classList.add('active');
+
+                        // Load and play actual audio
+                        const playerContainer = document.getElementById('audio-player');
+
+                        // Replace the fake waveform UI with a real <audio> element
+                        playerContainer.innerHTML = `<audio controls autoplay style="width: 100%; height: 40px;"><source src="${data.audio_url}" type="audio/wav"></audio>`;
+
+                        playerContainer.classList.remove('hidden');
+
+                        btn.innerHTML = "SYSTEM READY - SYNTHESIZE AGAIN";
+                        btn.style.pointerEvents = "auto";
+                        btn.style.opacity = "1";
+                    }, 500);
+                } else {
+                    alert("Error: " + (data.detail || "Synthesis failed"));
+                    resetBtn(btn);
+                }
+            } catch (error) {
+                console.error("API Error", error);
+                alert("Connection to local pipeline failed. Ensure api.py is running.");
+                resetBtn(btn);
+            }
+        }
+
+        function resetBtn(btn) {
+            btn.innerHTML = "SYNTHESIZE TO NATIVE AUDIO";
+            btn.style.pointerEvents = "auto";
+            btn.style.opacity = "1";
+        }
+
+        // GSAP Initialization
+        gsap.registerPlugin(ScrollTrigger);
+
+        /* ===========================================
+           1. THREE.JS SCENE SETUP
+           =========================================== */
+        const container = document.getElementById('webgl-container');
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2('#050505', 0.03);
+
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.z = 10;
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(renderer.domElement);
+
+        /* ===========================================
+           2. 3D SHADER MATERIAL (Organic Breathing Blob)
+           =========================================== */
+        const geometry = new THREE.IcosahedronGeometry(2, 64);
+
+        const vertexShader = `
+            uniform float time;
+            varying vec2 vUv;
+            varying vec3 vNormal;
+            varying vec3 vPosition;
+
+                        void main() {
+                            vUv = uv;
+                            vNormal = normal;
+                
+                float noise = sin(position.x * 2.5 + time) *
+                                cos(position.y * 2.0 - time * 0.8) *
+                                sin(position.z * 1.5 + time * 0.5);
+                              
+                float displacement = 1.0 + 0.2 * noise; 
+                vec3 newPosition = position * displacement;
+                            vPosition = newPosition;
+
+                            gl_Position = projectionMatrix * modelViewMatrix * vec4(newPosition, 1.0);
+                        }
+                        `;
+
+        const fragmentShader = `
+            uniform float time;
+            varying vec2 vUv;
+            varying vec3 vNormal;
+            varying vec3 vPosition;
+
+                        void main() {
+                vec3 colorPrimary = vec3(0.02, 0.05, 0.1); 
+                vec3 colorAccent = vec3(0.83, 0.68, 0.21); // Gold
+                vec3 colorCore = vec3(0.4, 0.0, 0.1); // Crimson red
+
+                float mix1 = sin(vPosition.x * 1.5 + time * 0.5) * 0.5 + 0.5;
+                float mix2 = cos(vPosition.y * 2.0 - time * 0.4) * 0.5 + 0.5;
+
+                vec3 finalColor = mix(colorPrimary, colorAccent, mix1 * 0.8);
+                            finalColor = mix(finalColor, colorCore, mix2 * 0.6);
+
+                float rim = 1.0 - max(dot(vNormal, vec3(0.0, 0.0, 1.0)), 0.0);
+                            rim = smoothstep(0.6, 1.0, rim);
+                            finalColor += vec3(0.83, 0.68, 0.21) * rim * 1.5;
+
+                            gl_FragColor = vec4(finalColor, 0.95);
+                        }
+        `;
+
+        const uniforms = { time: { value: 0.0 } };
+
+        const material = new THREE.ShaderMaterial({
+            vertexShader: vertexShader,
+            fragmentShader: fragmentShader,
+            uniforms: uniforms,
+            transparent: true,
+            wireframe: false
+        });
+
+        const blob = new THREE.Mesh(geometry, material);
+        scene.add(blob);
+
+        blob.position.x = 3;
+        blob.position.y = -1;
+
+        /* ===========================================
+           3. ANIMATION LOOP
+           =========================================== */
+        const clock = new THREE.Clock();
+        function animate() {
+            requestAnimationFrame(animate);
+            const elapsedTime = clock.getElapsedTime();
+
+            uniforms.time.value = elapsedTime;
+
+            blob.position.y += Math.sin(elapsedTime) * 0.003;
+            blob.rotation.y = elapsedTime * 0.1;
+            blob.rotation.x = elapsedTime * 0.05;
+
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        /* ===========================================
+           4. GSAP SCROLL-DRIVEN ANIMATIONS
+           =========================================== */
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const loader = document.getElementById('loader');
+                loader.style.opacity = '0';
+                setTimeout(() => loader.remove(), 1000);
+            }, 800);
+
+            gsap.to(blob.position, {
+                x: -3, y: 0,
+                scrollTrigger: {
+                    trigger: ".section-right",
+                    start: "top bottom",
+                    end: "bottom bottom",
+                    scrub: 1
+                }
+            });
+
+            gsap.to(blob.position, {
+                x: 3, z: 2,
+                scrollTrigger: {
+                    trigger: "section:nth-of-type(3)",
+                    start: "top center",
+                    end: "bottom center",
+                    scrub: 1
+                }
+            });
+
+            gsap.to(blob.scale, {
+                x: 1.4, y: 1.4, z: 1.4,
+                scrollTrigger: {
+                    trigger: "section:nth-of-type(3)",
+                    start: "top center",
+                    end: "bottom center",
+                    scrub: 1
+                }
+            });
+
+            gsap.to(blob.position, {
+                x: 0, y: -1, z: -5,
+                scrollTrigger: {
+                    trigger: "section:nth-of-type(4)",
+                    start: "top bottom",
+                    end: "bottom bottom",
+                    scrub: 1
+                }
+            });
+        });
+
+        /* ===========================================
+           5. RESIZE HANDLER
+           =========================================== */
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+
+</html>

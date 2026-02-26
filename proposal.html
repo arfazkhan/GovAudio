@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Publications Division Pilot Proposal</title>
+    <!-- Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            /* Warm Editorial Style B */
+            --bg-primary: #fdfbf7;
+            --text-primary: #1a1a1a;
+            --text-secondary: #5c5c5c;
+            --accent: #8b0000;
+            --accent-glow: rgba(139, 0, 0, 0.1);
+
+            --font-display: 'Cormorant Garamond', serif;
+            --font-body: 'DM Sans', sans-serif;
+
+            --slide-padding: clamp(2rem, 6vw, 5rem);
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+            --duration-normal: 1.2s;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-snap-type: y mandatory;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            font-size: 18px;
+            line-height: 1.6;
+        }
+
+        /* Slide Container */
+        .slide {
+            min-height: 100vh;
+            padding: var(--slide-padding);
+            scroll-snap-align: start;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            text-align: center;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .slide-inner {
+            max-width: 900px;
+            width: 100%;
+            background: #ffffff;
+            padding: 4rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.03);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        h1,
+        h2,
+        h3 {
+            font-family: var(--font-display);
+            color: var(--accent);
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        h1 {
+            font-size: clamp(3rem, 6vw, 4.5rem);
+            line-height: 1.1;
+        }
+
+        h2 {
+            font-size: clamp(2.5rem, 4vw, 3.5rem);
+        }
+
+        h3 {
+            font-size: 2rem;
+            color: var(--text-primary);
+        }
+
+        p {
+            font-size: 1.3rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        ul {
+            text-align: left;
+            margin: 2rem auto;
+            max-width: 600px;
+            list-style: none;
+        }
+
+        li {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        li::before {
+            content: "•";
+            color: var(--accent);
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+
+        .highlight {
+            color: var(--accent);
+            font-style: italic;
+        }
+
+        .tagline {
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 2rem;
+        }
+
+        /* Animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            filter: blur(4px);
+            transition: opacity var(--duration-normal) var(--ease-out-expo),
+                transform var(--duration-normal) var(--ease-out-expo),
+                filter var(--duration-normal) var(--ease-out-expo);
+        }
+
+        .slide.visible .reveal {
+            opacity: 1;
+            transform: translateY(0);
+            filter: blur(0);
+        }
+
+        /* Stagger */
+        .reveal:nth-child(1) {
+            transition-delay: 0.1s;
+        }
+
+        .reveal:nth-child(2) {
+            transition-delay: 0.3s;
+        }
+
+        .reveal:nth-child(3) {
+            transition-delay: 0.5s;
+        }
+
+        .reveal:nth-child(4) {
+            transition-delay: 0.7s;
+        }
+
+        /* Navigation Dots */
+        .nav-dots {
+            position: fixed;
+            right: 2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            z-index: 100;
+        }
+
+        .nav-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-dot.active {
+            background: var(--accent);
+            transform: scale(1.5);
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: var(--accent);
+            width: 0%;
+            z-index: 101;
+            transition: width 0.3s ease;
+        }
+
+        @media (max-width: 768px) {
+            .nav-dots {
+                display: none;
+            }
+
+            .slide-inner {
+                padding: 2rem;
+                background: transparent;
+                box-shadow: none;
+                border: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="progress-bar" id="progress"></div>
+    <nav class="nav-dots" id="dots"></nav>
+
+    <!-- Slide 1: Title -->
+    <section class="slide">
+        <div class="slide-inner">
+            <p class="tagline reveal">Project Proposal</p>
+            <h1 class="reveal">Democratizing Knowledge</h1>
+            <p class="reveal highlight">Autonomous digitization of archaic government publications into high-quality
+                accessibility-ready audiobooks.</p>
+        </div>
+    </section>
+
+    <!-- Slide 2: The Problem -->
+    <section class="slide">
+        <div class="slide-inner">
+            <p class="tagline reveal">The Challenge</p>
+            <h2 class="reveal">The Scale of Archival Silence</h2>
+            <p class="reveal">The Publications Division holds thousands of critical national texts, currently bound in
+                analog irrelevance. Manual transcription and narration for 200 pilot books is logistically impossible
+                within standard timelines.</p>
+            <ul class="reveal">
+                <li>Vast library of mixed-format PDFs containing degraded ink, scanned images, and complex multi-column
+                    tables.</li>
+                <li>Strict regulatory requirements forbidding classified text from being uploaded to external global LLM
+                    APIs.</li>
+                <li>Lack of accessible formats drastically limits the reach to rural, remote, or visually impaired
+                    citizens.</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- Slide 3: The Traditional Failure -->
+    <section class="slide">
+        <div class="slide-inner">
+            <p class="tagline reveal">Why Standard Tech Fails</p>
+            <h2 class="reveal">The Security vs. Accuracy Paradox</h2>
+            <p class="reveal">To get high-quality text extraction from complex PDFs, standard enterprise solutions
+                require routing sensitive documents through unsecure cloud Vision APIs.</p>
+            <p class="reveal">Furthermore, conventional text-to-speech models output unnatural robotic voices that
+                destroy the narrative immersion of historical or culturally significant works.</p>
+        </div>
+    </section>
+
+    <!-- Slide 4: Our Innovation -->
+    <section class="slide">
+        <div class="slide-inner">
+            <p class="tagline reveal">Our Solution</p>
+            <h2 class="reveal">Zero-Trust Sovereign AI</h2>
+            <p class="reveal">We have architected a completely autonomous, 100% on-premise pipeline that converts raw
+                PDFs to clean narrated audio without ever leaving your security perimeter.</p>
+            <ul class="reveal">
+                <li><span class="highlight">100% Data Sovereignty:</span> Heavy extraction Models (Qwen-VL) and LLMs
+                    (Llama-3) run physically inside the internal data center for maximum privacy verification.</li>
+                <li><span class="highlight">Hybrid Intelligent Routing:</span> Lightweight layout models handle simple
+                    pages instantly via local CPUs, while Heavy Vision Models dynamically engage only for complex
+                    diagrams.</li>
+                <li><span class="highlight">Culturally Aware TTS:</span> Direct integration with regional models (i.e.
+                    Sarvam AI) guarantees natural, flawless Indian-language conversational prosody.</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- Slide 5: The Architecture -->
+    <section class="slide">
+        <div class="slide-inner">
+            <p class="tagline reveal">Technical Backbone</p>
+            <h2 class="reveal">VRAM Time-Splicing Orchestration</h2>
+            <p class="reveal">To respect strict Govt hardware constraints, our pipeline operates completely crash-free
+                through lockstep batch sequencing on existing GPUs.</p>
+            <ul class="reveal">
+                <li><span class="highlight">Phase 1 (Vision):</span> Load Heavy OCR Models → Process all pages → Clear
+                    VRAM instantly.</li>
+                <li><span class="highlight">Phase 2 (Text):</span> Swap in local LLMs → Autonomously correct spelling
+                    and add punctuation pacing → Clear VRAM.</li>
+                <li><span class="highlight">Phase 3 (Audio):</span> Send structured pacing tokens directly to
+                    Synthesizer.</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- Slide 6: Summary -->
+    <section class="slide">
+        <div class="slide-inner">
+            <p class="tagline reveal">The Outcome</p>
+            <h2 class="reveal">A Future-Proof Digital Asset</h2>
+            <p class="reveal">By bridging state-of-the-art open source OCR with sophisticated localized Audio
+                infrastructure, we can deliver the 200-book pilot effectively, transparently, and securely.</p>
+            <h3 class="reveal" style="margin-top: 2rem; font-style: italic;">Deployed and Ready for Production.</h3>
+        </div>
+    </section>
+
+    <script>
+        /* ===========================================
+           SLIDE PRESENTATION CONTROLLER
+           Handles Keyboard, scroll hooks, and Intersection Nav
+           =========================================== */
+        class SlidePresentation {
+            constructor() {
+                this.slides = document.querySelectorAll('.slide');
+                this.dotsContainer = document.getElementById('dots');
+                this.progressBar = document.getElementById('progress');
+                this.currentSlide = 0;
+
+                this.init();
+            }
+
+            init() {
+                // Generates dynamic dot nodes
+                this.slides.forEach((_, i) => {
+                    const dot = document.createElement('div');
+                    dot.className = 'nav-dot';
+                    if (i === 0) dot.classList.add('active');
+                    dot.addEventListener('click', () => this.scrollToSlide(i));
+                    this.dotsContainer.appendChild(dot);
+                });
+
+                this.dots = document.querySelectorAll('.nav-dot');
+
+                // Intersection Observer triggers css reveals on viewing window
+                const observerOptions = {
+                    root: null,
+                    rootMargin: '0px',
+                    threshold: 0.5
+                };
+
+                this.observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('visible');
+                            const idx = Array.from(this.slides).indexOf(entry.target);
+                            this.updateNavigation(idx);
+                        }
+                    });
+                }, observerOptions);
+
+                this.slides.forEach(slide => this.observer.observe(slide));
+
+                // Native Keyboard Accessibility Space/Arrows
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === ' ') {
+                        e.preventDefault();
+                        if (this.currentSlide < this.slides.length - 1) this.scrollToSlide(this.currentSlide + 1);
+                    } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+                        e.preventDefault();
+                        if (this.currentSlide > 0) this.scrollToSlide(this.currentSlide - 1);
+                    }
+                });
+            }
+
+            scrollToSlide(index) {
+                this.slides[index].scrollIntoView({ behavior: 'smooth' });
+            }
+
+            updateNavigation(index) {
+                this.currentSlide = index;
+                this.dots.forEach((dot, i) => {
+                    dot.classList.toggle('active', i === index);
+                });
+
+                // Track visual top prog line
+                const progress = (index / (this.slides.length - 1)) * 100;
+                this.progressBar.style.width = `${progress}%`;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            new SlidePresentation();
+        });
+    </script>
+</body>
+
+</html>
